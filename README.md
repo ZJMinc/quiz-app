@@ -22,7 +22,7 @@ cd quiz-app
 docker compose up -d --build
 ```
 
-访问 <http://localhost:8000> ，用默认账号 **admin / 123456** 登录，或点「注册」创建自己的账号。
+访问 <http://localhost:8000> ，「注册」创建自己的账号。
 
 数据持久化到宿主机 `./data/quiz.db`（用户、学习记录、答案要点都在里面），容器重启不丢失。
 
