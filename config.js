@@ -10,5 +10,5 @@
  * URL 参数的优先级高于下面的 apiBase。
  */
 window.APP_CONFIG = {
-  apiBase: ""
+  apiBase: "https://quiz-nas.tailcdf6cb.ts.net"
 };
