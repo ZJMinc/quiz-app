@@ -247,8 +247,10 @@
 <div id="pwModal" class="modal" hidden>
   <div class="modal-card small">
     <div class="modal-head"><h3>修改密码</h3><button class="modal-close" data-close="pwModal">×</button></div>
-    <input id="pwOld" class="input" type="password" placeholder="原密码" />
-    <input id="pwNew" class="input" type="password" placeholder="新密码" />
+    <input id="pwOld" class="input" type="password" placeholder="原密码" autocomplete="current-password" />
+    <input id="pwNew" class="input" type="password" placeholder="新密码（至少 6 位）" autocomplete="new-password" />
+    <input id="pwNew2" class="input" type="password" placeholder="确认新密码" autocomplete="new-password" />
+    <div class="modal-tip">修改成功后需要重新登录，其它设备上的登录也会同时失效。</div>
     <div class="modal-actions">
       <button class="btn btn-ghost" data-close="pwModal">取消</button>
       <button id="doChangePw" class="btn btn-primary">确认修改</button>

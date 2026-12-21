@@ -538,15 +538,29 @@ function bindEvents() {
     await api("/api/records", { method: "DELETE" });
     records = {}; await refreshStats(); await loadBrowse(); toast("已清空你的学习记录");
   };
-  $("changePwBtn").onclick = () => { $("pwOld").value = ""; $("pwNew").value = ""; showModal("pwModal"); };
+  $("changePwBtn").onclick = () => {
+    $("pwOld").value = ""; $("pwNew").value = ""; $("pwNew2").value = "";
+    showModal("pwModal");
+  };
   $("doChangePw").onclick = async () => {
+    const oldPw = $("pwOld").value, newPw = $("pwNew").value.trim(), newPw2 = $("pwNew2").value;
+    if (!oldPw) { toast("请输入原密码"); return; }
+    if (newPw.length < 6) { toast("新密码至少 6 位"); return; }
+    if (newPw !== newPw2) { toast("两次输入的新密码不一致"); return; }
     try {
+      const btn = $("doChangePw");
+      btn.disabled = true;
       await api("/api/auth/password", {
         method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ old_password: $("pwOld").value, new_password: $("pwNew").value }),
+        body: JSON.stringify({ old_password: oldPw, new_password: newPw }),
       });
-      hideModal("pwModal"); toast("密码已修改");
+      hideModal("pwModal");
+      localStorage.removeItem("quiz_token");
+      USER = null;
+      showLogin();
+      toast("密码已修改，请用新密码重新登录");
     } catch (e) { toast("修改失败：" + e.message); }
+    finally { $("doChangePw").disabled = false; }
   };
 }
 

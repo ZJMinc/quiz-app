@@ -265,6 +265,13 @@ def me(user=Depends(current_user)):
 
 @app.post("/api/auth/password")
 def change_password(inp: PwIn, user=Depends(current_user)):
+    new_pw = inp.new_password.strip()
+    if not new_pw:
+        raise HTTPException(400, "新密码不能为空")
+    if len(new_pw) < 6:
+        raise HTTPException(400, "新密码至少 6 位")
+    if new_pw == inp.old_password:
+        raise HTTPException(400, "新密码不能与原密码相同")
     with db() as conn:
         row = conn.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone()
         if not row or row["password_hash"] != hash_pw(inp.old_password, row["salt"]):
@@ -272,8 +279,10 @@ def change_password(inp: PwIn, user=Depends(current_user)):
         salt = new_salt()
         conn.execute(
             "UPDATE users SET password_hash=?,salt=? WHERE id=?",
-            (hash_pw(inp.new_password, salt), salt, user["id"]),
+            (hash_pw(new_pw, salt), salt, user["id"]),
         )
+        # 撤销该用户所有会话（含当前），强制用新密码重新登录，防止旧 token 继续使用
+        conn.execute("DELETE FROM sessions WHERE user_id=?", (user["id"],))
     return {"ok": True}
 
 

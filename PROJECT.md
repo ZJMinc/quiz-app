@@ -5,7 +5,7 @@
 
 - 前端：https://zjminc.github.io/quiz-app/
 - 后端：https://quiz-nas.tailcdf6cb.ts.net （Tailscale Funnel）
-- 默认管理员账号：`admin / 123456`（首次登录后请改密码）
+- 默认管理员账号：`admin / 123456`（首次登录后请改密码；以 `backend/app.py` 中 init_db 为准）
 - 源码位置：`/Users/minczhao/Desktop/quiz-app/`
 - GitHub 仓库：`https://github.com/ZJMinc/quiz-app.git`
 
@@ -15,9 +15,15 @@
 
 ### 1. 用户系统
 - 注册 / 登录 / 退出 / 修改密码
-- 密码用 PBKDF2-HMAC-SHA256（22 万次迭代）+ 随机盐哈希存储，不明文
+- 密码用 PBKDF2-HMAC-SHA256（12 万次迭代）+ 随机盐哈希存储，不明文
 - 登录凭证 token 存浏览器 localStorage，通过 `X-Token` 请求头传递
 - 每个用户的学习记录、掌握度、正确率完全隔离；答案要点全员共享
+
+**修改密码（进度页 → 修改密码）**：
+- 前端需填「原密码 / 新密码（≥6 位）/ 确认新密码」，两次不一致会拦截
+- 后端校验：新密码非空、≥6 位、不得与原密码相同、原密码必须正确
+- 改成功后**撤销该用户全部会话**，强制用新密码重新登录（其它设备同时失效）
+- 相关端点：`POST /api/auth/password`，请求体 `{old_password, new_password}`
 
 ### 2. 题库浏览（browse）
 - 按部分 / 章 / 题型 / 掌握状态筛选
