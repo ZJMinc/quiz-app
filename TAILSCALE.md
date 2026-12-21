@@ -62,6 +62,14 @@ docker compose -f tailscale-compose.yml up -d
 
 ### 第 3 步：开启 Funnel
 
+> **端口必须对上（常见坑）**：项目 `docker-compose.yml` 里是 `8080:8000`——容器里 uvicorn 监听 **8000**，映射成宿主机 **8080**。Funnel 转发的是**宿主机端口 8080**，所以下面命令用 8080。若你改过 compose 映射，这里要跟着改成宿主机那一侧的端口。先确认宿主机 8080 有服务：
+>
+> ```bash
+> curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/api/meta
+> ```
+>
+> 返回 `401` 或 `200` 才是对的；返回 `000` 说明这个端口没服务，Funnel 指向它会报 **502**（前端表现为 CORS error）。
+
 进入容器执行（注意设备名 `quiz-nas` 对应域名 `quiz-nas.ts.net`，实际域名带你的 tailnet 后缀，以后台显示为准）：
 
 ```bash

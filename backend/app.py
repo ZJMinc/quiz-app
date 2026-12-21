@@ -24,7 +24,9 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_FILE = BASE_DIR / "questions.json"
 SEED_FILE = BASE_DIR / "answers_seed.json"
 DB_PATH = Path(os.environ.get("DB_PATH", str(BASE_DIR / "data" / "quiz.db")))
-FRONTEND_DIR = BASE_DIR.parent / "frontend"
+# 兼容两种布局：Docker/旧结构用 frontend/ 子目录；项目移到桌面后前端文件在根目录
+_candidate = BASE_DIR.parent / "frontend"
+FRONTEND_DIR = _candidate if _candidate.is_dir() else BASE_DIR.parent
 
 # ---------- 加载题库 ----------
 with open(DATA_FILE, encoding="utf-8") as f:

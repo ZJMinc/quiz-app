@@ -7,7 +7,8 @@ services:
     container_name: quiz-app
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      # 宿主机 8080 → 容器 8000（容器里 uvicorn 监听 8000）
+      - "8080:8000"
     volumes:
       # 学习记录持久化到宿主机 ./data 目录
       - ./data:/app/backend/data
