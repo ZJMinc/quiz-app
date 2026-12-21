@@ -1,0 +1,15 @@
+services:
+  quiz-app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: quiz-app:latest
+    container_name: quiz-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # 学习记录持久化到宿主机 ./data 目录
+      - ./data:/app/backend/data
+    environment:
+      - DB_PATH=/app/backend/data/quiz.db

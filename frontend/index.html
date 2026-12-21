@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>刷题背诵 · 教育综合知识</title>
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<!-- 登录 / 注册 -->
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-card">
+    <div class="login-logo">背</div>
+    <h1>教育综合 · 刷题背诵</h1>
+    <p class="login-sub">登录后开始学习，进度按账号独立保存</p>
+    <div class="login-tabs">
+      <button class="login-tab active" data-mode="login">登录</button>
+      <button class="login-tab" data-mode="register">注册</button>
+    </div>
+    <form id="authForm" autocomplete="off">
+      <input id="authUser" class="input" type="text" placeholder="用户名" maxlength="32" />
+      <input id="authPass" class="input" type="password" placeholder="密码" />
+      <div id="authError" class="auth-error"></div>
+      <button type="submit" id="authSubmit" class="btn btn-primary btn-lg btn-block">登录</button>
+    </form>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
+  <!-- 顶部栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">背</span>
+      <div class="brand-text">
+        <strong>教育综合 · 刷题背诵</strong>
+        <small id="bankSubtitle">必刷主观题索引</small>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="browse">题库</button>
+      <button class="nav-item" data-view="quiz">刷题</button>
+      <button class="nav-item" data-view="recite">背诵</button>
+      <button class="nav-item" data-view="answers">要点</button>
+      <button class="nav-item" data-view="stats">进度</button>
+    </nav>
+    <div class="user-box">
+      <span class="user-avatar" id="userAvatar">U</span>
+      <span class="user-name" id="currentUser">—</span>
+      <button id="logoutBtn" class="btn btn-ghost btn-sm">退出</button>
+    </div>
+  </header>
+
+  <!-- 主体 -->
+  <main class="main">
+    <!-- 题库浏览 -->
+    <section id="view-browse" class="view active">
+      <div class="browse-layout">
+        <aside class="sidebar">
+          <div class="side-title">筛选范围</div>
+          <div class="filter-group">
+            <label class="filter-label">部分</label>
+            <select id="filterPart" class="select"><option value="">全部部分</option></select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">章</label>
+            <select id="filterChapter" class="select"><option value="">全部章节</option></select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">题型</label>
+            <select id="filterType" class="select"><option value="">全部题型</option></select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">状态</label>
+            <select id="filterStatus" class="select">
+              <option value="">全部状态</option>
+              <option value="new">未学习</option>
+              <option value="familiar">已掌握</option>
+              <option value="unfamiliar">需巩固</option>
+            </select>
+          </div>
+          <button id="resetFilter" class="btn btn-ghost btn-block">重置筛选</button>
+        </aside>
+
+        <div class="browse-content">
+          <div class="toolbar">
+            <div class="search-box">
+              <input id="searchInput" type="text" placeholder="搜索题目关键词…" />
+              <span class="search-icon">🔍</span>
+            </div>
+            <div class="toolbar-right">
+              <span id="resultCount" class="result-count">—</span>
+              <button id="startQuizFromList" class="btn btn-primary">用当前范围刷题</button>
+            </div>
+          </div>
+          <div id="questionList" class="question-list"></div>
+          <div id="browseMore" class="load-more"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 刷题模式 -->
+    <section id="view-quiz" class="view">
+      <div class="mode-setup" id="quizSetup">
+        <h2>刷题模式</h2>
+        <p class="mode-desc">按范围抽取题目，先回忆要点，再揭晓参考答案与书中页码核对。可标记掌握情况。</p>
+        <div class="setup-grid">
+          <div class="filter-group"><label class="filter-label">部分</label><select id="quizPart" class="select"><option value="">全部部分</option></select></div>
+          <div class="filter-group"><label class="filter-label">题型</label><select id="quizType" class="select"><option value="">全部题型</option></select></div>
+          <div class="filter-group"><label class="filter-label">题数</label><select id="quizCount" class="select"><option>10</option><option>20</option><option>30</option><option>50</option></select></div>
+          <div class="filter-group"><label class="filter-label">范围</label><select id="quizScope" class="select"><option value="all">全部题目</option><option value="unfamiliar">仅需巩固</option><option value="new">仅未学习</option></select></div>
+        </div>
+        <button id="quizStart" class="btn btn-primary btn-lg">开始刷题</button>
+      </div>
+      <div class="session" id="quizSession" hidden>
+        <div class="session-head">
+          <button class="btn btn-ghost" id="quizExit">退出</button>
+          <div class="progress-wrap"><div class="progress-bar"><div id="quizProgress" class="progress-fill"></div></div><span id="quizCounter">0 / 0</span></div>
+        </div>
+        <div class="flashcard" id="quizCard">
+          <div class="card-meta" id="quizMeta"></div>
+          <div class="card-question" id="quizQuestion"></div>
+          <div class="card-answer" id="quizAnswer" hidden>
+            <div class="answer-label">参考答案要点 <span class="answer-disclaimer">要点为参考，具体以原书为准</span></div>
+            <div class="answer-points" id="quizPoints"></div>
+            <div class="answer-page-row">书中页码 <b id="quizPage"></b></div>
+          </div>
+        </div>
+        <div class="card-actions" id="quizActions" hidden>
+          <button class="btn btn-reveal" id="quizReveal">显示答案</button>
+          <div class="judge-actions" id="quizJudge" hidden>
+            <button class="btn btn-unfamiliar" data-judge="unfamiliar">没记住 😕</button>
+            <button class="btn btn-familiar" data-judge="familiar">记住了 😊</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 背诵模式 -->
+    <section id="view-recite" class="view">
+      <div class="mode-setup" id="reciteSetup">
+        <h2>背诵模式</h2>
+        <p class="mode-desc">按顺序或随机逐条背诵，点击卡片翻面查看参考答案要点，适合碎片时间反复记忆。</p>
+        <div class="setup-grid">
+          <div class="filter-group"><label class="filter-label">部分</label><select id="recitePart" class="select"><option value="">全部部分</option></select></div>
+          <div class="filter-group"><label class="filter-label">题型</label><select id="reciteType" class="select"><option value="">全部题型</option></select></div>
+          <div class="filter-group"><label class="filter-label">顺序</label><select id="reciteOrder" class="select"><option value="sequential">顺序背诵</option><option value="random">随机背诵</option></select></div>
+          <div class="filter-group"><label class="filter-label">范围</label><select id="reciteScope" class="select"><option value="all">全部题目</option><option value="unfamiliar">仅需巩固</option><option value="new">仅未学习</option></select></div>
+        </div>
+        <button id="reciteStart" class="btn btn-primary btn-lg">开始背诵</button>
+      </div>
+      <div class="session" id="reciteSession" hidden>
+        <div class="session-head">
+          <button class="btn btn-ghost" id="reciteExit">退出</button>
+          <div class="progress-wrap"><div class="progress-bar"><div id="reciteProgress" class="progress-fill"></div></div><span id="reciteCounter">0 / 0</span></div>
+        </div>
+        <div class="flashcard recite-card" id="reciteCard">
+          <div class="card-meta" id="reciteMeta"></div>
+          <div class="card-question" id="reciteQuestion"></div>
+          <div class="recite-hint">点击卡片翻面看答案要点</div>
+        </div>
+        <div class="card-actions recite-actions">
+          <button class="btn btn-ghost" id="recitePrev">← 上一条</button>
+          <button class="btn btn-familiar" id="reciteFamiliar">标记已掌握</button>
+          <button class="btn btn-unfamiliar" id="reciteUnfamiliar">标记需巩固</button>
+          <button class="btn btn-ghost" id="reciteNext">下一条 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 答案要点管理 -->
+    <section id="view-answers" class="view">
+      <div class="answers-wrap">
+        <div class="answers-head">
+          <div>
+            <h2>答案要点管理</h2>
+            <p class="mode-desc">要点由大家共享，录入后所有人刷题都能看到。可逐题编辑，也可批量导入。</p>
+          </div>
+          <div class="answers-head-actions">
+            <span id="answerCoverage" class="result-count">—</span>
+            <button id="importAnswersBtn" class="btn btn-ghost">批量导入</button>
+          </div>
+        </div>
+        <div class="answers-filter">
+          <select id="ansPart" class="select"><option value="">全部部分</option></select>
+          <select id="ansType" class="select"><option value="">全部题型</option></select>
+          <input id="ansSearch" class="input" placeholder="搜索题目…" />
+          <label class="checkbox-label"><input type="checkbox" id="ansOnlyEmpty" /> 仅看未录入</label>
+        </div>
+        <div id="answerList" class="answer-list"></div>
+        <div id="answerMore" class="load-more"></div>
+      </div>
+    </section>
+
+    <!-- 进度统计 -->
+    <section id="view-stats" class="view">
+      <div class="stats-wrap">
+        <h2>学习进度</h2>
+        <div class="stat-cards">
+          <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">题库总数</div></div>
+          <div class="stat-card familiar"><div class="stat-num" id="statFamiliar">0</div><div class="stat-label">已掌握</div></div>
+          <div class="stat-card unfamiliar"><div class="stat-num" id="statUnfamiliar">0</div><div class="stat-label">需巩固</div></div>
+          <div class="stat-card"><div class="stat-num" id="statAccuracy">—</div><div class="stat-label">刷题正确率</div></div>
+        </div>
+        <div class="panel">
+          <h3>各部分掌握情况</h3>
+          <div id="partStats" class="part-stats"></div>
+        </div>
+        <div class="stats-actions">
+          <button id="changePwBtn" class="btn btn-ghost">修改密码</button>
+          <button id="clearRecords" class="btn btn-danger-ghost">清空我的学习记录</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">数据来源于《教育综合知识必刷主观题》索引照片整理 · 共 <span id="footTotal">610</span> 题</footer>
+</div>
+
+<!-- 编辑要点弹窗 -->
+<div id="editModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head"><h3>录入答案要点</h3><button class="modal-close" data-close="editModal">×</button></div>
+    <div class="modal-q" id="editQuestion"></div>
+    <textarea id="editPoints" class="textarea" placeholder="每行一个要点，例如：&#10;①要点一&#10;②要点二"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close="editModal">取消</button>
+      <button id="deleteAnswer" class="btn btn-danger-ghost">删除要点</button>
+      <button id="saveAnswer" class="btn btn-primary">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 批量导入弹窗 -->
+<div id="importModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head"><h3>批量导入答案要点</h3><button class="modal-close" data-close="importModal">×</button></div>
+    <p class="modal-tip">粘贴 JSON 对象：<b>键为题目 ID</b>，值为要点文本。导入会覆盖同 ID 的已有要点。</p>
+    <textarea id="importText" class="textarea code" placeholder='{"1": "①要点一\n②要点二", "2": "..."}'></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close="importModal">取消</button>
+      <button id="doImport" class="btn btn-primary">导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 修改密码弹窗 -->
+<div id="pwModal" class="modal" hidden>
+  <div class="modal-card small">
+    <div class="modal-head"><h3>修改密码</h3><button class="modal-close" data-close="pwModal">×</button></div>
+    <input id="pwOld" class="input" type="password" placeholder="原密码" />
+    <input id="pwNew" class="input" type="password" placeholder="新密码" />
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close="pwModal">取消</button>
+      <button id="doChangePw" class="btn btn-primary">确认修改</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
