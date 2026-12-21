@@ -29,7 +29,7 @@ https://你的后端地址/api/meta
 
 **方式 A：改配置文件（永久生效）**
 
-编辑 `frontend/config.js`：
+编辑项目根目录的 `config.js`：
 
 ```js
 window.APP_CONFIG = {
@@ -51,7 +51,7 @@ URL 参数优先级高于配置文件。
 
 ## 步骤三：上传前端到 GitHub
 
-只需上传 `frontend/` 目录下的 4 个文件：
+只需上传项目根目录的 4 个文件：
 
 ```
 index.html

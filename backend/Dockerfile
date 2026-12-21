@@ -12,7 +12,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app.py ./backend/app.py
 COPY backend/questions.json ./backend/questions.json
 COPY backend/answers_seed.json ./backend/answers_seed.json
-COPY frontend/ ./frontend/
+# 前端文件在项目根目录（项目移到桌面后不再有 frontend/ 子目录）
+COPY index.html styles.css config.js app.js ./frontend/
 
 RUN mkdir -p /app/backend/data
 ENV DB_PATH=/app/backend/data/quiz.db
